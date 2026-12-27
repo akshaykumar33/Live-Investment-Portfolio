@@ -219,6 +219,7 @@ table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+  font-size: 0.875rem;
   white-space: nowrap;
 }
 
@@ -232,20 +233,18 @@ thead th {
 
 thead button {
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 7px;
   font-weight: 600;
   cursor: pointer;
 }
 
-thead button span {
-  display: inline-block;
-  width: 1ch;
+thead button span:not(:empty) {
   margin-left: 4px;
 }
 
 tbody th,
 tbody td {
-  padding: 11px 12px;
+  padding: 9px 7px;
   text-align: left;
 }
 
@@ -268,6 +267,18 @@ tbody tr:nth-child(even) > * {
 
 tbody tr:hover > * {
   background: var(--paper);
+}
+
+thead th:not(.number) {
+  text-align: left;
+}
+
+tr > :first-child {
+  padding-left: 14px;
+}
+
+tr > :last-child {
+  padding-right: 14px;
 }
 
 .number {
@@ -306,6 +317,44 @@ tbody tr:hover > * {
     grid-template-columns: 5fr 6fr;
     align-items: center;
     gap: 64px;
+  }
+}
+
+/* With room to spare, the whole dashboard fits one screen and only the rows scroll. */
+@media (min-width: 960px) and (min-height: 700px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-block: 20px 24px;
+  }
+
+  .overview {
+    margin: 20px 0;
+  }
+
+  .total {
+    font-size: 4.5rem;
+  }
+
+  .sectors li {
+    min-height: 28px;
+  }
+
+  .holdings {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .controls {
+    padding-block: 14px;
+  }
+
+  .table-scroll {
+    flex: 1;
+    max-height: none;
   }
 }
 
