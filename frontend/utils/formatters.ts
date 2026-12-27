@@ -66,3 +66,16 @@ export const getGainLoss = (value: number): 'positive' | 'negative' | 'neutral' 
   if (value < 0) return 'negative';
   return 'neutral';
 };
+
+// The API returns some percentages as fractions and some as whole numbers,
+// so the return is always worked out from the two amounts.
+export const getReturn = (investment: number, presentValue: number): number =>
+  investment ? ((presentValue - investment) / investment) * 100 : 0;
+
+// Signed rupee amount, for example +₹5.86K or -₹40.47K
+export const formatSigned = (value: number): string =>
+  `${value > 0 ? '+' : value < 0 ? '-' : ''}₹${formatNumber(Math.abs(value))}`;
+
+// Full price of one share. Shortening ₹1,995.40 to ₹2.00K would hide the real price.
+export const formatPrice = (value: number): string =>
+  `₹${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

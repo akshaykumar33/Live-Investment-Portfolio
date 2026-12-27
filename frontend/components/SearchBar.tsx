@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import { debounceThrottleCombo,throttle } from "../utils/formatters";
+import { useEffect, useState } from "react";
 
 interface SearchBarProps {
   value: string;
@@ -7,28 +6,17 @@ interface SearchBarProps {
 }
 
 export default function SearchBar({ value, onChange }: SearchBarProps) {
-  const optimizedSearch = useMemo(
-    () =>
-      debounceThrottleCombo((val: string) => {
-        onChange(val);
-      }, 300, 600),
-    [onChange]
-  );
+  const [text, setText] = useState(value);
+
+  useEffect(() => {
+    const wait = setTimeout(() => onChange(text), 400);
+    return () => clearTimeout(wait);
+  }, [text, onChange]);
 
   return (
-    <div className="form-group">
-      <input
-        id="searchInput"
-        type="search"
-        placeholder="Search by company name or symbol"
-        value={value}
-        onChange={(e) => optimizedSearch(e.target.value)}
-        className="form-control"
-        aria-label="Search portfolio"
-        spellCheck={false}
-        autoComplete="off"
-        autoCorrect="off"
-      />
-    </div>
+    <label className="field search">
+      Company or symbol
+      <input type="search" value={text} onChange={(event) => setText(event.target.value)} spellCheck={false} autoComplete="off" />
+    </label>
   );
 }
