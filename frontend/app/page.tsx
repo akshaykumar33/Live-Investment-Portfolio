@@ -10,8 +10,6 @@ import LastUpdated from "../components/LastUpdated";
 import PortfolioSummary from "../components/PortfolioSummary";
 import PortfolioTable from "../components/PortfolioTable";
 import SectorSummary from "../components/SectorSummary";
-import PortfolioTableSkeleton from "../components/PortfolioTableSkeleton";
-import SectorSummarySkeleton from "../components/SectorSummarySkeleton";
 
 import {
   fetchPortfolio,
@@ -36,7 +34,8 @@ export default function Page() {
   >([]);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   // Store the hash of portfolioData to detect changes efficiently
@@ -60,6 +59,8 @@ export default function Page() {
           fetchSectorSummary(),
         ]);
         setPortfolioData(portfolio);
+        setFailed(false);
+        setLastUpdated(new Date());
         setSummaryData(summary);
         setSectorSummaryData(sectorSummary);
 
@@ -68,6 +69,7 @@ export default function Page() {
         setPortfolioDataHash(newHash);
       } catch (error) {
         console.error("Error loading data:", error);
+        setFailed(true);
       } finally {
         if (showLoading) setLoading(false);
       }
@@ -132,73 +134,49 @@ export default function Page() {
   }
 
   return (
-    <div className="app-container">
-      {/* Header */}
-      <header className="app-header">
-        <div className="container">
-          <div className="flex items-center justify-between py-16">
-            <div>
-              <h1>Portfolio Dashboard</h1>
-              <p className="text-secondary">Made By Akshaykumar Patil</p>
-            </div>
-            <div className="flex items-center gap-16">
-              <div className="status status--success">Live Data</div>
-              <PortfolioSummary summary={summaryData} />
-            </div>
-          </div>
+    <main className="page">
+      <header className="top">
+        <div>
+          <h1>Portfolio Dashboard</h1>
+          <p className="soft">Made by Akshaykumar Patil</p>
+        </div>
+        <div className="refresh">
+          <LastUpdated lastUpdated={lastUpdated} />
+          <RefreshButton onClick={onRefresh} loading={refreshing} />
         </div>
       </header>
 
-      {/* Main content */}
-      <main className="main-content">
-        <div className="container">
-          <div id="portfolio">
-            {/* Dashboard Controls */}
-            <section className="dashboard-controls">
-              <div className="controls-left">
-                <SearchBar value={search} onChange={setSearch} />
-                <SectorFilter selected={sector} onChange={setSector} />
-              </div>
-              <div className="controls-right">
-                <RefreshButton onClick={onRefresh} loading={refreshing} />
-                <LastUpdated lastUpdated={lastUpdated} />
-              </div>
-            </section>
-          </div>
+      <div className="overview">
+        <PortfolioSummary summary={summaryData} />
+        <SectorSummary data={sectorSummaryData} />
+      </div>
 
-          {/* Conditional rendering */}
-          {loading ? (
-            <>
-              <section className="card table-card">
-                <div className="card__body p-0">
-                  <PortfolioTableSkeleton />
-                </div>
-              </section>
-              <aside>
-                <SectorSummarySkeleton />
-              </aside>
-            </>
-          ) : portfolioData.length === 0 ? (
-            <p>No data found.</p>
-          ) : (
-            <>
-              <section className="card table-card">
-                <div className="card__body p-0">
-                  <PortfolioTable
-                    data={portfolioData}
-                    sortKey={sortKey}
-                    sortOrder={sortOrder}
-                    onSortChange={onSortChange}
-                  />
-                </div>
-              </section>
-              <aside>
-                <SectorSummary data={sectorSummaryData} />
-              </aside>
-            </>
-          )}
+      <section className="holdings" aria-label="Holdings">
+        <div className="controls">
+          <h2>Holdings</h2>
+          <SearchBar value={search} onChange={setSearch} />
+          <SectorFilter selected={sector} onChange={setSector} />
         </div>
-      </main>
-    </div>
+        {failed ? (
+          <div className="message" role="alert">
+            <p>The price server did not answer. It sleeps when nobody is using it, so a second try usually works.</p>
+            <button type="button" className="button" onClick={() => loadData()}>
+              Try again
+            </button>
+          </div>
+        ) : loading ? (
+          <div className="message" role="status">
+            <p>Loading live prices. The first visit can take up to a minute.</p>
+            {Array.from({ length: 6 }, (_, row) => (
+              <div className="placeholder" key={row} />
+            ))}
+          </div>
+        ) : portfolioData.length === 0 ? (
+          <p className="message">No holdings match this search.</p>
+        ) : (
+          <PortfolioTable data={portfolioData} sortKey={sortKey} sortOrder={sortOrder} onSortChange={onSortChange} />
+        )}
+      </section>
+    </main>
   );
 }

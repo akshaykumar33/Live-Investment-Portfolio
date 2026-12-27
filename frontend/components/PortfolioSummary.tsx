@@ -1,4 +1,4 @@
-import { formatNumber, getGainLoss } from "../utils/formatters";
+import { formatNumber, formatSigned, formatPercentage, getGainLoss, getReturn } from "../utils/formatters";
 import { Summary } from "../types";
 
 interface SummaryProps {
@@ -6,22 +6,28 @@ interface SummaryProps {
 }
 
 export default function PortfolioSummary({ summary }: SummaryProps) {
-  if (!summary) return null;
-
   return (
-    <section className="portfolio-summary">
-      <span className="summary-item">
-        <span className="summary-label">Total Value:</span>
-        <span className="summary-value">
-          ₹{formatNumber(summary.totalInvestment)}
-        </span>
-      </span>
-      <span className="summary-item">
-        <span className="summary-label">P&L:</span>
-        <span className={`summary-pnl ${getGainLoss((summary.presentValue))}`}>
-          ₹{formatNumber(summary.presentValue)}
-        </span>
-      </span>
+    <section className="summary" aria-label="Portfolio summary">
+      <h2>Current value</h2>
+      <p className="total">{summary ? `₹${formatNumber(summary.presentValue)}` : "₹…"}</p>
+      {summary && (
+        <dl>
+          <div>
+            <dt>Invested</dt>
+            <dd>₹{formatNumber(summary.totalInvestment)}</dd>
+          </div>
+          <div>
+            <dt>Gain or loss</dt>
+            <dd className={getGainLoss(summary.gainLoss)}>{formatSigned(summary.gainLoss)}</dd>
+          </div>
+          <div>
+            <dt>Return</dt>
+            <dd className={getGainLoss(summary.gainLoss)}>
+              {formatPercentage(getReturn(summary.totalInvestment, summary.presentValue))}
+            </dd>
+          </div>
+        </dl>
+      )}
     </section>
   );
 }

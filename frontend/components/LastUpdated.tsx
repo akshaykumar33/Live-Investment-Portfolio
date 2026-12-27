@@ -14,9 +14,6 @@ export default function LastUpdated({ lastUpdated }: LastUpdatedProps) {
   });
 
   return (
-    <div className="last-updated">
-      Last Updated:
-      {timeString}
-    </div>
+    <p className="soft">Updated {timeString}</p>
   );
 }

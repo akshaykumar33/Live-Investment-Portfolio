@@ -11,11 +11,13 @@ const sectors = [
   "Consumer",
   "Power",
   "Pipe",
+  "Others",
 ];
 
 export default function SectorFilter({ selected, onChange }: SectorFilterProps) {
   return (
-    <div className="form-group">
+    <label className="field">
+      Sector
     <select
       id="sectorFilter"
       value={selected}
@@ -32,6 +34,6 @@ export default function SectorFilter({ selected, onChange }: SectorFilterProps) 
           </option>
         ))}
     </select>
-    </div>
+    </label>
   );
 }
